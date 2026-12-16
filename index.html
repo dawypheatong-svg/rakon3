@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>บวก ลบ คูณ หารระคน ป.3</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Sarabun,sans-serif;background:#e8f6ff;color:#27205c;font-size:20px;line-height:1.6}
+main{max-width:700px;margin:auto;padding:12px}
+button,input{font:inherit;font-weight:700;border:2px solid #6842c2;border-radius:14px;padding:8px 16px;margin:4px;background:#fff;color:#27205c;min-height:50px}
+input{width:120px}.go{background:#ffcf33}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0}
+.rule{background:#6842c2;color:#fff;font-size:23px;font-weight:700}
+.math{font-size:32px;font-weight:700}mark{background:#ffb347;border-radius:6px;padding:0 4px}
+.ok{background:#d2f5da}.no{background:#ffe4d3}
+</style></head><body><main id="m"></main>
+<script>
+let done={};try{done=JSON.parse(localStorage.mathlesson||'{}')}catch(e){}
+const OP={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>a/b};
+function solve(s){let t=s.match(/\d+|\S/g),out=[];
+const clean=()=>{for(let i=0;i<t.length-2;i++)if(t[i]=='('&&t[i+2]==')')t.splice(i,3,t[i+1])};
+clean();while(t.length>1){let r=t.indexOf(')'),l=r<0?-1:t.lastIndexOf('(',r);if(r<0)r=t.length;
+const find=re=>t.findIndex((x,i)=>i>l&&i<r&&re.test(x));let i=find(/[×÷]/);if(i<0)i=find(/[+−]/);
+const a=t[i-1],o=t[i],b=t[i+1],v=OP[o](+a,+b);
+const line=t.map((x,j)=>(j==i-1?'<mark>':'')+x+(j==i+1?'</mark>':'')).join(' ');
+out.push({line,calc:`${a} ${o} ${b} = ${v}`});t.splice(i-1,3,String(v));clean()}
+return{v:+t[0],s:out}}
+const work=x=>{const r=solve(x);return r.s.map((p,i)=>`<div class="math">${i?'= ':''}${p.line}</div><small>ทำส่วนสีส้มก่อน: ${p.calc}</small>`).join('')+`<div class="math">= ${r.v}</div>`};
+const Q=(q,x,hint)=>({q:q,a:solve(x).v,x,hint});
+const N=(x,h)=>Q(`<span class="math">${x} = ?</span>`,x,h);
+
+const L=[
+{t:'รู้จักเครื่องหมาย',r:'บวก = รวมกัน<br>ลบ = เอาออก หรือหาส่วนต่าง<br>คูณ = กลุ่มละเท่า ๆ กัน หลายกลุ่ม<br>หาร = แบ่งเท่า ๆ กัน',
+ex:'<p>🍎🍎🍎 รวม 🍎🍎 → 3 + 2 = 5</p><p>🎈 8 ลูก แตก 3 ลูก → 8 − 3 = 5</p><p>📦 3 กล่อง กล่องละ 4 ชิ้น → 3 × 4 = 12</p><p>🍬 12 เม็ด แบ่ง 3 คน → 12 ÷ 3 = 4</p>',
+p:[['มีปลา 6 ตัว ซื้อมาอีก 2 ตัว','+'],['มีไข่ 10 ฟอง ใช้ไป 4 ฟอง','−'],['มีจาน 5 ใบ ใบละ 3 ลูก','×'],['ดินสอ 15 แท่ง แบ่ง 5 คนเท่า ๆ กัน','÷']].map(([q,a])=>({q:q+' ใช้เครื่องหมายใด',a,c:1,hint:'คิดว่าเป็นการรวม เอาออก นับเป็นกลุ่ม หรือแบ่ง'}))},
+{t:'มีแค่บวกกับลบ',r:'ทำจากซ้ายไปขวา',ex:['15 − 6 + 4'],p:['20−8+5','9+7−10','30−10−5'].map(x=>N(x,'เริ่มจากคู่ซ้ายสุด'))},
+{t:'มีแค่คูณกับหาร',r:'ทำจากซ้ายไปขวา',ex:['24 ÷ 4 × 2'],p:['18÷3×2','4×6÷3','40÷5÷2'].map(x=>N(x,'เริ่มจากคู่ซ้ายสุด'))},
+{t:'บวก ลบ ปนกับ คูณ หาร',r:'คูณ หาร ก่อน<br>แล้วค่อย บวก ลบ',ex:['8 + 3 × 2','20 − 12 ÷ 3'],p:['5+4×3','30−20÷5','6×3−8'].map(x=>N(x,'หาเครื่องหมาย × หรือ ÷ แล้วทำก่อน'))},
+{t:'มีวงเล็บ',r:'ในวงเล็บ ทำก่อนเสมอ',ex:['( 8 + 4 ) × 2','30 − ( 4 × 5 ) + 6'],p:['(9−3)×4','36÷(2+4)','20−(7+8)'].map(x=>N(x,'คำนวณในวงเล็บก่อน'))},
+{t:'โจทย์ปัญหา 2 ขั้นตอน',r:'1. อ่านให้เข้าใจ<br>2. โจทย์บอกอะไร ถามอะไร<br>3. คิดว่าต้องหาอะไรก่อน<br>4. คำนวณและตอบ',
+ex:'<p><b>แม่ซื้อส้ม 3 ถุง ถุงละ 8 ผล ซื้อเพิ่มอีก 5 ผล มีส้มทั้งหมดกี่ผล</b><br>บอก: 3 ถุง ถุงละ 8 ผล เพิ่ม 5 ผล<br>ถาม: ส้มทั้งหมด<br>ก่อน: ส้มในถุง 3 × 8 = 24<br>หลัง: รวมที่ซื้อเพิ่ม 24 + 5 = 29<br>ตอบ 29 ผล</p><hr><p><b>ขนม 36 ชิ้น แบ่ง 4 คนเท่า ๆ กัน แล้วให้เพิ่มคนละ 2 ชิ้น แต่ละคนมีกี่ชิ้น</b><br>บอก: 36 ชิ้น 4 คน เพิ่มคนละ 2<br>ถาม: ขนมของแต่ละคน<br>ก่อน: แบ่งขนม 36 ÷ 4 = 9<br>หลัง: เพิ่มอีก 9 + 2 = 11<br>ตอบ 11 ชิ้น</p>',
+p:[Q('ต้นมีเงิน 50 บาท แม่ให้วันละ 10 บาท 3 วัน มีเงินทั้งหมดกี่บาท','50+(10×3)','หาเงินที่แม่ให้ 3 วันก่อน'),Q('ปลูกต้นไม้ 4 แถว แถวละ 6 ต้น ตาย 3 ต้น เหลือกี่ต้น','(4×6)−3','หาต้นไม้ที่ปลูกทั้งหมดก่อน'),Q('วันแรกอ่าน 15 หน้า วันที่สอง 18 หน้า วันที่สามน้อยกว่าวันที่สอง 5 หน้า รวมสามวันกี่หน้า','15+18+(18−5)','หาจำนวนหน้าของวันที่สามก่อน')]},
+{t:'ทบทวนท้ายบท',r:'วงเล็บ → คูณ หาร → บวก ลบ<br>ระดับเดียวกัน ทำจากซ้ายไปขวา',ex:'',p:[...['50−15+8','24÷4×2+3','7×5−18','9+12÷4','40−6×4+9','(25−7)÷3','48÷(2+6)','9×(11−6)+8'].map(x=>N(x,'ดูวงเล็บก่อน แล้วดู × ÷')),Q('ลูกโป่ง 5 ถุง ถุงละ 6 ลูก แตก 4 ลูก เหลือกี่ลูก','(5×6)−4','หาลูกโป่งทั้งหมดก่อน'),Q('ดินสอ 28 แท่ง แบ่ง 4 คนเท่า ๆ กัน แล้วได้เพิ่มคนละ 3 แท่ง แต่ละคนมีกี่แท่ง','(28÷4)+3','แบ่งดินสอก่อน')]}];
+
+const m=document.getElementById('m'),el=(i)=>document.getElementById(i);
+function home(){m.innerHTML='<h1>การบวก ลบ คูณ หารระคน</h1><p>เรียนตามลำดับทีละบท</p>';L.forEach((l,i)=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left';b.textContent=`${done[i]?'✅':'📘'} บทที่ ${i+1} ${l.t}`;b.onclick=()=>lesson(i);m.append(b)});scrollTo(0,0)}
+function lesson(i){const l=L[i];m.innerHTML=`<button onclick="home()">สารบัญ</button><h2>บทที่ ${i+1} ${l.t}</h2><div class="card rule">${l.r}</div><div id="ex"></div><button class="go" id="start">ลองทำเอง</button>`;
+if(Array.isArray(l.ex))l.ex.forEach(x=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<b>ตัวอย่าง</b><div class="math">${x}</div><button>ดูวิธีคิด</button>`;d.querySelector('button').onclick=()=>d.innerHTML='<b>ตัวอย่าง</b>'+work(x);el('ex').append(d)});else if(l.ex)el('ex').innerHTML=`<div class="card">${l.ex}</div>`;
+el('start').onclick=()=>practice(i,0,0);scrollTo(0,0)}
+function practice(i,n,score){const l=L[i],q=l.p[n];
+if(!q){if(score>=l.p.length*.6)done[i]=1;try{localStorage.mathlesson=JSON.stringify(done)}catch(e){}
+m.innerHTML=`<div class="card ok"><h2>ถูกตั้งแต่ครั้งแรก ${score}/${l.p.length} ข้อ</h2>${score>=l.p.length*.6?'เก่งมาก ไปต่อได้เลย':'ลองอ่านตัวอย่างแล้วทำอีกครั้งนะ'}</div><button onclick="lesson(${i})">เรียนบทนี้อีกครั้ง</button><button class="go" onclick="${i<L.length-1?`lesson(${i+1})`:'home()'}">${i<L.length-1?'บทต่อไป':'กลับสารบัญ'}</button>`;return}
+m.innerHTML=`<button onclick="lesson(${i})">ดูหลักอีกครั้ง</button><p>ข้อ ${n+1} จาก ${l.p.length}</p><div class="card">${q.q}<div id="a"></div></div><div id="f"></div>`;
+let tries=0,end=false;
+const check=v=>{if(end||v==='')return;const ok=v.trim()==q.a;if(!ok)tries++;const f=el('f');
+if(!ok&&tries<2){f.innerHTML=`<div class="card no">ยังไม่ถูก ลองอีกครั้ง<br>คำใบ้: ${q.hint}</div>`;return}
+end=true;if(ok&&!tries)score++;f.innerHTML=`<div class="card ${ok?'ok':'no'}">${ok?'ถูกต้อง 🎉':'คำตอบคือ '+q.a}${q.x?work(q.x):''}</div><button class="go">ต่อไป</button>`;f.querySelector('button').onclick=()=>practice(i,n+1,score)};
+if(q.c)['+','−','×','÷'].forEach(s=>{const b=document.createElement('button');b.textContent=s;b.className='math';b.onclick=()=>check(s);el('a').append(b)});
+else{el('a').innerHTML='<input inputmode="numeric" aria-label="คำตอบ"><button class="go">ตรวจ</button>';el('a').lastChild.onclick=()=>check(el('a').firstChild.value)}
+scrollTo(0,0)}
+home();
+</script></body></html>
